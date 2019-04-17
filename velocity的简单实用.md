@@ -1,0 +1,308 @@
+# 一、基本语法
+
+1. "#"用来标识Velocity的脚本语句，包括#set、#if 、#else、#end、#foreach、#end、#iinclude、#parse、#macro等；
+
+    如:
+   ```
+    #if($info.imgs)
+      <img src="$info.imgs" border=0>
+    #else
+       <img src="noPhoto.jpg">
+    #end
+   ```
+1. "$"用来标识一个对象(或理解为变量)；
+    > 如：$i、$msg、$TagUtil.options(...)等。
+
+1. "{}"用来明确标识Velocity变量；  
+    > 如页面中有一个$someonename，此时，Velocity将把someonename作为变量名，若我们程序是想在someone这个变量的后面紧接着显示name字符，则上面的标签应该改成${someone}name。
+
+1. "!"用来强制把不存在的变量显示为空白。
+      > 如当页面中包含$msg，如果msg对象有值，将显示msg的值，如果不存在msg对象同，则在页面中将显示$msg字符。这是我们不希望的，为了把不存 在的变量或变量值为null的对象显示为空白，则只需要在变量名前加一个“!”号即可。  
+      > 如：$!msg
+
+# 二、在EasyJWeb中的最佳实践
+
+&emsp;&emsp;理论上你可以在EasyjWeb模板使用所有Velocity的脚本及功能，但我们不推荐你在界面模板中使用过多过复杂的脚本表达方式，在万不得已的情况下，不要在界面模板中加入任何复杂的逻辑，更不要在界面模板中加入变量声明、逻辑运算等。  
+&emsp;&emsp;在EasyJWeb中，我们提供了五条基本的模板脚本语句，基本上就能满足所有应用模板的要求。这四条模板语句很简单，可以直接由界面设计人员来添加。在当前很多EasyJWeb的应用实践中，我们看到，所有界面模板中归纳起来只有下面四种简单模板脚本语句即可实现：
+
+### 1. $!obj 　 直接返回对象结果。
+   >  如：在html标签中显示java对象msg的值。  
+   `<p>$!msg</p>`   
+   >  在html标签中显示经过HtmlUtil对象处理过后的msg对象的值</br>
+   `<p>$!HtmlUtil.doSomething($!msg)</p>`
+
+### 2. #if($!obj) #else #end 判断语句
+
+       如：在EasyJWeb各种开源应用中，我们经常看到的用于弹出提示信息msg的例子。  
+```
+#if($msg)
+<script>
+    alert('$!msg');
+</script>
+#end
+```
+上面的脚本表示当对象msg对象存在时，输出<script>等后面的内容。
+
+### 3. #foreach( $info in $list) $info.someList #end　　
+> 循环读取集合list中的对象，并作相应的处理。
+> 如：EasyJF开源论坛系统中论(0.3)坛首页显示热门主题的html界面模板脚本：
+
+```
+#foreach( $info in $hotList1) 
+    <a href="/bbsdoc.ejf?easyJWebCommand=show&&cid=$!info.cid" target="_blank">$!info.title</a><br>
+#end 
+```
+上面的脚本表示循环遍历hotList1集合中的对象，并输出对象的相关内容。
+
+### 4. #macro(macroName)#end 脚本函数(宏)调用，不推荐在界面模板中大量使用。 
+&emsp;&emsp;如：在使用EasyJWeb Tools快速生成的添删改查示例中，可以点击列表的标题栏进行升降排序显示，这是我们在EasyJWeb应用中经常看到的一个排序状态显示的模板内容。
+
+**_函数(宏)定义，一般放在最前面_**  
+```
+#macro(orderPic $type)
+  #if ($orderField.equals($type)) 
+      <img src="http://images.cnblogs.com/ico/${orderType}.gif"> 
+  #end
+#end
+```
+具体的调用如：`<font color="#FFFFFF">头衔#orderPic("title")</font>`   
+经过测试，**宏不支持方法重载**
+
+### 5. 包含文件#inclue("模板文件名")或#parse("模板文件名")
+> 主要用于处理具有相同内容的页面，比如每个网站的顶部或尾部内容。  
+> 使用方法，可以参考EasyJF开源Blog及EasyJF开源论坛中的应用！  
+> 如：#parse("/blog/top.html")或#include("/blog/top.html")  
+> parse与include的区别在于，若包含的文件中有Velocity脚本标签，将会进一步解析，而include将原样显示。  
+
+### 6. 关于#set的使用
+
+&emsp;&emsp;在万不得已的时候，不要在页面视图自己声明Velocity脚本变量，也就是尽量少使用#set。有时候我们需要在页面中显示序号，而程序对象中又没有包含这个序号属性同，可以自己定义。如在一个循环体系中，如下所示：
+```
+ #set ($i=0)
+ #foreach($info in $list)
+    序号:$i
+    #set($i=$i+1)
+ #end
+```
+# 三、Velocity脚本语法摘要
+
+    1、声明:#set ($var=XXX)
+        左边可以是以下的内容
+        Variable reference 
+        String literal 
+        Property reference 
+        Method reference 
+        Number literal #set ($i=1) 
+        ArrayList #set ($arr=["yt1","t2"])
+        算术运算符
+
+    2、注释:
+
+        单行## XXX
+        多行#* xxx
+        xxxx
+        xxxxxxxxxxxx*#
+
+    References 引用的类型
+    3、变量 Variables 
+
+        以 "$" 开头，第一个字符必须为字母。character followed by a VTL Identifier. (a .. z or A .. Z).
+        变量可以包含的字符有以下内容：
+        alphabetic (a .. z, A .. Z) 
+        numeric (0 .. 9) 
+        hyphen ("-") 
+        underscore ("_") 
+
+    4、Properties 
+
+        $Identifier.Identifier
+        $user.name
+        hashtable user中的的name值.类似：user.get("name")
+
+    5、Methods 
+
+     object user.getName() = $user.getName()
+
+    6、Formal Reference Notation 
+        用{}把变量名跟字符串分开 
+
+        如
+        #set ($user="csy"}
+        ${user}name 
+        返回csyname
+
+        $username
+        $!username
+        $与$!的区别
+        当找不到username的时候，$username返回字符串"$username"，而$!username返回空字符串"" 
+
+    7、双引号 与 引号 
+
+        #set ($var="helo")
+        test"$var" 返回testhello
+        test'$var' 返回test'$var'
+        可以通过设置 stringliterals.interpolate=false改变默认处理方式
+
+    8、条件语句
+
+        #if( $foo ) 
+        <strong>Velocity!</strong>
+        #end
+        #if($foo)
+        #elseif()
+        #else
+        #end
+        当$foo为null或为Boolean对象的false值执行.
+
+    9、逻辑运算符:== && || !
+
+    10、循环语句#foreach($var in $arrays ) #end // 集合包含下面三种Vector, a Hashtable or an Array
+        
+        #foreach( $product in $allProducts )
+        <li>$product</li>
+        #end
+
+        #foreach( $key in $allProducts.keySet() )
+        <li>Key: $key -> Value: $allProducts.get($key)</li>
+        #end
+
+        #foreach( $customer in $customerList )
+        <tr><td>$velocityCount</td><td>$customer.Name</td></tr>
+        #end
+        
+
+    11、velocityCount变量在配置文件中定义
+        
+        # Default name of the loop counter
+        # variable reference.
+        directive.foreach.counter.name = velocityCount
+        # Default starting value of the loop
+        # counter variable reference.
+        directive.foreach.counter.initial.value = 1
+        
+    12、包含文件 
+
+     #include( "one.gif","two.txt","three.htm" )
+
+    13、Parse导入脚本
+        #parse("me.vm" 
+
+    14、#stop 停止执行并返回 
+
+    15、定义宏Velocimacros ,相当于函数 支持包含功能
+        
+        #macro( d )
+          <tr><td></td></tr>
+        #end
+          调用 
+        #d()
+        
+    16、带参数的宏
+       
+        #macro( tablerows $color $somelist )
+           #foreach( $something in $somelist )
+               <tr><td bgcolor=$color>$something</td></tr>
+            #end
+        #end
+        
+    17、Range Operator 
+        #foreach( $foo in [1..5] )
+
+# 四、velocity Tools的使用
+    使用Velocity Tools的时候，一定要在toolbox.xml中指定，然后在应用的web.xml中配置。
+    1. 关于date，如下所示：
+        函数举例显示结果
+        
+        $date            2008-04-22                           
+        $date.long            2008年4月22日 下午10时58分54秒                           
+        $date.medium_time            22:58:54                            
+        $date.full_date            2008年4月22日 星期二                           
+        $date.yyyy            2008                           
+        $date.get('default','short')            2008-4-22 下午10:58          
+        $date.get('yyyy-M-d H:m:s')            2008-4-22 22:58:54                
+        $date.whenIs('2008-04-20')            2 days 22 hours ago                
+        $date.whenIs('2008-04-20').full            2 days 22 hours 58 minutes 54 seconds 484 milliseconds ago   
+
+        $date.whenIs('2008-04-20').days            -2                           
+        $date.whenIs('2008-04-20')            22 hours 58 minutes ago            
+        $date.whenIs('2008-04-20','2008-04-20')            same time
+        $date.difference('2008-04-20', '2008-04-20')            2 days
+        $date.whenIs('2008-04-20').days            -2          
+        
+    2.关于math，如下所示：
+
+        函数举例显示结果
+        
+        $math.add("10","4")            14                 
+        $math.sub("100","20")            80                            
+        $math.mul("11","7")            77                            
+        $math.div("100","5")            20                            
+        $math.idiv("100","5")            20                            
+        $math.pow("2","5")            32                            
+        $math.mod("13","5")            3                            
+        $math.max("99","16")            99                            
+        $math.min("99","16")            16                            
+        $math.abs("-99")            99                            
+        $math.cell("99.26")            $math.cell("99.26")                            
+        $math.floor("99.26")            99                            
+        $math.random            0.7663665545444911                            
+        $math.random("1","10")            2                            
+        $math.roundTo("2","5")            5.0                            
+        $math.toInteger("15")            15                            
+        $math.toDouble("15")            15.0                            
+        $math.toNumber("15")            15   
+        
+    3.关于number，如下所示：
+        函数举例显示结果
+        
+        $number            org.apache.velocity.tools.generic.NumberTool@32c41c
+        $number.currency("35")            ￥35.00                            
+        $number.format            #0.0                            
+        $number.locale            zh_CN                            
+        $number.format("35")            35.0                            $number.integer("35.47")            35                            
+        $number.number("35.47")            35.47                            
+        $number.percent("0.3547")            35%                            
+        $number.toNumber("35.47")            35.47       
+        
+    4.关于sorter，如下所示：
+        函数举例显示结果
+        
+        $sorter.sort(['d','a','b','c'])            [a, b, c, d]             
+        $sorter.sort([5,1,12,3])            [1, 3, 5, 12] 
+        
+        sorter工具，可以对指定的集合进行排序，如List，Array，Map等等。
+
+    5.关于esc，如下所示：
+
+        函数举例显示结果
+        
+        $esc            org.apache.velocity.tools.generic.EscapeTool@e09a07                            
+        $esc.b            \                            
+        $esc.backslash            \                            
+        $esc.d            $                            
+        $esc.dollar            $                            
+        $esc.e            !                            
+        $esc.exclamation            !                            
+        $esc.h            #                            
+        $esc.hash            #                            
+        $esc.q            "                            
+        $esc.quote            "                            \esc.s            esc.s                            
+
+        $esc.singleQuote            '                            $esc.html("$esc.backslash")            \ 
+
+        $esc.url("shirdrn.org/users/index.vm?id=1&name=异域王者")            shirdrn.org%2Fusers%2Findex.vm%3Fid%3D1%26name%3D%E5%BC%82%E5%9F%9F%E7%8E%8B%E8%80%85                            
+
+        $esc.sql("SELECT * FROM PERSON WHERE ID='2008042319831'")            SELECT * FROM PERSON WHERE ID=''2008042319831''
+
+        \$esc.java()            [说明]Escapes the characters in a String using Java String rules.            
+
+        \$esc.javascript()            [说明]Escapes the characters in a String using JavaScript String rules.                        
+
+        \$esc.xml()            [说明]Escapes the characters in a String using XML entities.                            
+
+        \$esc.propertyKey()            [说明]Escapes the characters in a String using java.util.Properties rules for escaping keys.                            
+
+        \$esc.propertyValue()            [说明]Escapes the characters in a String using java.util.Properties rules for escaping values.
+        
+
+
