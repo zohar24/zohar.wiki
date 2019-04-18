@@ -339,3 +339,24 @@ git checkout -- README.md
 
 git checkout . 意思就是把当前副本的修改恢复。 . 代表当前路径下所有的  
 所以想要恢复所有修改的文件，也可以使用此命令，不过注意当前是哪个路径下，恢复错误就傻眼了
+
+# 四 clean的用法
+
+&emsp;&emsp;git clean命令用来从你的工作目录中删除所有没有tracked过的文件  
+&emsp;&emsp;git clean经常和git reset --hard一起结合使用.   
+&emsp;&emsp;reset只影响被track过的文件, 所以需要clean来删除没有track过的文件. 结合使用这两个命令能让你的工作目录完全回到一个指定的<commit>的状态
+
+1. git clean -n  
+   > 是一次clean的演习, 告诉你哪些文件会被删除. 记住他不会真正的删除文件, 只是一个提醒
+1. git clean -f  
+   > 删除当前目录下所有没有track过的文件. 他不会删除.gitignore文件里面指定的文件夹和文件, 不管这些文件有没有被track过
+1. git clean -f <path>  
+   > 删除指定路径下的没有被track过的文件
+1. git clean -df  
+   > 删除当前目录下没有被track过的文件和文件夹
+1. git clean -xf  
+   > 删除当前目录下所有没有track过的文件. 不管他是否是.git ignore文件里面指定的文件夹和文件
+
+
+  
+
