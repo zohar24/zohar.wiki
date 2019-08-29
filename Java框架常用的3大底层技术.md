@@ -20,20 +20,20 @@ public @interface Tree {
 
 * @Retention：声明注解的的存活时间
 
-> RetentionPolicy.SOURCE 注解只在源码阶段保留，在编译器进行编译时它将被丢弃忽视。
-> RetentionPolicy.CLASS 注解只被保留到编译进行的时候，它并不会被加载到 JVM 中。
-> RetentionPolicy.RUNTIME 注解可以保留到程序运行的时候，它会被加载进入到 JVM 中，所以在程序运行时可以获取到它们。
+> RetentionPolicy.SOURCE 注解只在源码阶段保留，在编译器进行编译时它将被丢弃忽视。  
+> RetentionPolicy.CLASS 注解只被保留到编译进行的时候，它并不会被加载到 JVM 中。  
+> RetentionPolicy.RUNTIME 注解可以保留到程序运行的时候，它会被加载进入到 JVM 中，所以在程序运行时可以获取到它们。  
 
 * @Target：声明注解运用的地方
 
-> ElementType.ANNOTATION_TYPE 应用到注解
-> ElementType.CONSTRUCTOR 应用到构造方法
-> ElementType.FIELD 应用到属性
-> ElementType.LOCAL_VARIABLE 应用到局部变量
-> ElementType.METHOD 应用到方法
-> ElementType.PACKAGE 应用到包
-> ElementType.PARAMETER 应用到方法内的参数
-> ElementType.TYPE 应用到类型（类、接口、枚举）
+> ElementType.ANNOTATION_TYPE 应用到注解  
+> ElementType.CONSTRUCTOR 应用到构造方法  
+> ElementType.FIELD 应用到属性  
+> ElementType.LOCAL_VARIABLE 应用到局部变量  
+> ElementType.METHOD 应用到方法  
+> ElementType.PACKAGE 应用到包  
+> ElementType.PARAMETER 应用到方法内的参数  
+> ElementType.TYPE 应用到类型（类、接口、枚举）  
 
 * @Documented：将注解中的元素包含到 Javadoc 中
 
@@ -382,13 +382,15 @@ public static Object newProxyInstance(ClassLoader loader,
 > 在类加载的加载阶段，虚拟机完成三件事情：
 > 1. 通过一个类的全限定名来获取定义此类的二进制字节流
 > 1. 将这个字节流所代表的静态存储结构转化为方法区的运行时数据结构
-> 1. 在内存中生成一个代表这个类的 java.lang.Class 对象，作为方法区这个类的各种数据访问入口
-> 由于虚拟机规范对这3点要求并不具体，所以实际的实现是非常灵活的，关于第1点，获取类的二进制字节流（class字节码）就有很多途径：
-> 1. 从ZIP包获取，这是JAR、EAR、WAR等格式的基础
-> 1. 从网络中获取，典型的应用是 Applet
-> 1. 运行时计算生成，这种场景使用最多的是动态代理技术，在 java.lang.reflect.Proxy 类中，就是用了 ProxyGenerator.generateProxyClass 来为特定接口生成形式为 *$Proxy 的代理类的二进制字节流
-> 1. 由其它文件生成，典型应用是JSP，即由JSP文件生成对应的Class类
-> 1. 从数据库中获取等等
+> 1. 在内存中生成一个代表这个类的 java.lang.Class 对象，作为方法区这个类的各种数据访问入口  
+
+由于虚拟机规范对这3点要求并不具体，所以实际的实现是非常灵活的，关于第1点，获取类的二进制字节流（class字节码）就有很多途径：  
+
+>  1. 从ZIP包获取，这是JAR、EAR、WAR等格式的基础
+>  1. 从网络中获取，典型的应用是 Applet
+>  1. 运行时计算生成，这种场景使用最多的是动态代理技术，在 java.lang.reflect.Proxy 类中，就是用了 ProxyGenerator.generateProxyClass 来为特定接口生成形式为 *$Proxy 的代理类的二进制字节流
+>  1. 由其它文件生成，典型应用是JSP，即由JSP文件生成对应的Class类
+>  1. 从数据库中获取等等
 
 其中的“运行时计算生成 - ProxyGenerator.generateProxyClass”不就在这里吗~~
 ```java
