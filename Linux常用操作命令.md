@@ -1,4 +1,4 @@
-# java
+# JAVA
 查看java进程：ps aux|grep java 
 ### 日志操作
 实时查看日志，并显示之前的200行：tail -200f XXX.log
